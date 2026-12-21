@@ -418,16 +418,12 @@ export default function LoginPage() {
                   Remember me
                 </span>
               </label>
-              <span
-                style={{
-                  fontFamily: 'var(--font-sans)',
-                  fontSize: "0.875rem",
-                  letterSpacing: "0.05em",
-                  color: "#2F4858",
-                }}
+              <Link
+                to="/forgot-password"
+                className="text-sm text-[#2F4858] underline underline-offset-4"
               >
                 Forgot password?
-              </span>
+              </Link>
             </div>
 
             <button

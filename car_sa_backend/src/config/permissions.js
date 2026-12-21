@@ -7,6 +7,8 @@ const COMMAND_PERMISSIONS = {
     // Public
     REGISTER_USER: [],
     LOGIN: [],
+    REQUEST_PASSWORD_RESET: [],
+    RESET_PASSWORD: [],
     VERIFY_EMAIL: [],
     RESEND_VERIFICATION_CODE: [],
     UPLOAD_SINGLE: [],

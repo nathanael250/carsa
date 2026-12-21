@@ -48,6 +48,13 @@ Without `APP_ENV`, the server reads `.env` exactly as before, so the current liv
 With `APP_ENV` set, it reads **only** that environment's file and never `.env`, so testing can't pick up live keys.
 Every setting must therefore be in `.env.testing` / `.env.production`.
 
+For email password resets, set `EMAIL_ENABLED=true` and configure `EMAIL_HOST`, `EMAIL_PORT`,
+`EMAIL_USER` and `EMAIL_PASS` in the active backend environment file. The CarSa production example
+uses the cPanel outgoing server `whm-market04.aos.rw` on port `465` with implicit TLS.
+Set `PASSWORD_RESET_WEB_URL` to the HTTPS origin of the matching CarSa web frontend.
+The frontend must serve the SPA at `/reset-password`. Each reset link expires after 30 minutes.
+
+
 ## 3. Admin panel
 
 1. Copy `.env.testing.example` → `.env.testing` and `.env.production.example` → `.env.production`, and set `VITE_API_BASE_URL`.

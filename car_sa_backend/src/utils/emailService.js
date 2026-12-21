@@ -5,11 +5,17 @@ const EMAIL_ENABLED = String(process.env.EMAIL_ENABLED || 'false').toLowerCase()
 let transporter = null;
 
 if (EMAIL_ENABLED) {
+    const host = process.env.EMAIL_HOST?.trim() || 'smtp.gmail.com';
+    const port = Number(process.env.EMAIL_PORT?.trim() || 587);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+        throw new Error('EMAIL_PORT must be a valid SMTP port.');
+    }
+
     transporter = nodemailer.createTransport({
-        service: 'gmail',
-        host: 'smtp.gmail.com',
-        port: 587,
-        secure: false,
+        host,
+        port,
+        secure: port === 465,
+        requireTLS: port !== 465,
         auth: {
             user: process.env.EMAIL_USER,
             pass: process.env.EMAIL_PASS,
@@ -142,7 +148,28 @@ const sendCarRegisterRequestEmail = async (email, requestId, garageName, license
     }
 };
 
+const sendPasswordResetEmail = async (email, resetUrl) => {
+    if (!transporter) return false;
+    try {
+        await transporter.sendMail({
+            from: process.env.EMAIL_FROM || `"CarSa" <${process.env.EMAIL_USER}>`,
+            to: email,
+            subject: 'Reset your CarSa password',
+            text: [
+                'Open this link to choose a new CarSa password:',
+                resetUrl,
+                'The link expires in 30 minutes. If you did not request a password reset, ignore this email.',
+            ].join('\n\n'),
+        });
+        return true;
+    } catch (_) {
+        console.error('Password reset email delivery failed.');
+        return false;
+    }
+};
+
 module.exports = {
+    sendPasswordResetEmail,
     isEmailEnabled: () => EMAIL_ENABLED,
     sendVerificationEmail,
     sendCarRegisterRequestEmail,

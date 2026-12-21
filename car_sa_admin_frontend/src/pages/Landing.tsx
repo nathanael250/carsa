@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { PUBLIC_CONTACT } from "../utils/publicContact";
 import carsaLogo from "../assets/carsa.png";
 import appStoreLogo from "../assets/mobappLogo/AppStore.png";
 import androidLogo from "../assets/mobappLogo/android.svg";
@@ -15,12 +16,6 @@ const FOOTER_SERVICES = [
   "Engine Repair",
   "Performance Tuning",
   "Fleet Maintenance",
-];
-
-const FOOTER_CONTACT = [
-  { label: "Phone", value: "+250 787 836 784", href: "tel:+250787836784" },
-  { label: "Email", value: "hello@autox.rw", href: "mailto:hello@autox.rw" },
-  { label: "Hours", value: "Mon - Sat / 7:00 AM - 8:00 PM" },
 ];
 
 const FOOTER_SOCIAL = [
@@ -810,7 +805,7 @@ export default function HeroSection() {
                 Contact
               </h3>
               <div className="space-y-4">
-                {FOOTER_CONTACT.map((item) => (
+                {PUBLIC_CONTACT.map((item) => (
                   <div key={item.label}>
                     <div
                       className="mb-1 text-[11px] font-bold uppercase"
@@ -905,8 +900,11 @@ export default function HeroSection() {
             }}
           >
             <div>© {currentYear} CarSa. All rights reserved.</div>
-            <div className="flex gap-6">
-              <Link to="/privacy-policy" style={{ color: "rgba(255,255,255,0.82)", textDecoration: "none" }}>
+            <div className="flex flex-wrap gap-x-6 gap-y-3">
+              <Link to="/support" style={{ color: "rgba(255,255,255,0.82)", textDecoration: "none" }}>
+                Support
+              </Link>
+              <Link to="/privacy" style={{ color: "rgba(255,255,255,0.82)", textDecoration: "none" }}>
                 Privacy Policy
               </Link>
               <span>Performance First</span>

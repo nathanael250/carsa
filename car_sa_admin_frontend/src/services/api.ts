@@ -136,6 +136,8 @@ class ApiService {
   private isPublicAuthCommand(command: string): boolean {
     return (
       command === 'LOGIN' ||
+      command === 'REQUEST_PASSWORD_RESET' ||
+      command === 'RESET_PASSWORD' ||
       command === 'REGISTER_USER' ||
       command === 'VERIFY_EMAIL' ||
       command === 'RESEND_VERIFICATION_CODE'
@@ -291,6 +293,18 @@ class ApiService {
       };
     }>('LOGIN', {
       body: { email, password },
+    });
+  }
+
+  async requestPasswordReset(email: string) {
+    return this.requestCommand<{ message: string }>('REQUEST_PASSWORD_RESET', {
+      body: { email },
+    });
+  }
+
+  async resetPassword(token: string, password: string) {
+    return this.requestCommand<{ message: string }>('RESET_PASSWORD', {
+      body: { token, new_password: password },
     });
   }
 

@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
+import PasswordRecovery from './pages/PasswordRecovery';
 import Dashboard from './pages/Dashboard';
 import Services from './pages/Services';
 import OilProducts from './pages/OilProducts';
@@ -22,6 +23,7 @@ import Settings from './pages/Settings';
 import RegisterGarageAdmin from './pages/RegisterGarageAdmin';
 import Landing from './pages/Landing';
 import PrivacyPolicy from './pages/PrivacyPolicy';
+import Support from './pages/Support';
 import DashboardLayout from './components/DashboardLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import RoleRoute from './components/RoleRoute';
@@ -57,10 +59,14 @@ function App() {
             )
           }
         />
+        <Route path="/forgot-password" element={<PasswordRecovery key="request" />} />
+        <Route path="/reset-password" element={<PasswordRecovery key="reset" reset />} />
         <Route path="/register-garage-admin" element={<RegisterGarageAdmin />} />
         <Route path="/join" element={<JoinReferral />} />
         <Route path="/join/:code" element={<JoinReferral />} />
-        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/support" element={<Support />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />
         <Route path="/verify-garage-admin-email" element={<Navigate to="/login" replace />} />
         <Route
           path="/dashboard"

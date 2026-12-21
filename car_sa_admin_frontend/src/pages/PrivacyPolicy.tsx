@@ -6,136 +6,66 @@ const BRAND = "#FEA14C";
 const DARK = "#2F4858";
 const DARK_RGB = "47,72,88";
 
-const LAST_UPDATED = "20 October 2026";
-const CONTACT_EMAIL = "hello@autox.rw";
-const CONTACT_PHONE = "+250 787 836 784";
-
 type Section = {
   id: string;
   title: string;
   paragraphs?: string[];
-  items?: { term?: string; text: string }[];
+  items?: { term: string; text: string }[];
 };
 
 const SECTIONS: Section[] = [
   {
     id: "who-we-are",
-    title: "Who we are",
+    title: "Who operates CarSa",
     paragraphs: [
-      "CarSa is a vehicle service platform that connects car owners with garages in Rwanda. Garages use CarSa to register vehicles, record the services they perform and collect payment. Car owners use the CarSa mobile app to see their vehicles, their service history and reminders for upcoming services.",
-      "This policy explains what personal information CarSa collects through the mobile app and the CarSa website, why we collect it, who we share it with and the choices you have.",
+      "CarSa Vehicle Service connects vehicle owners and garages through its mobile app and website.",
+      "Legal operator: [confirm the full legal name and address before publishing].",
     ],
   },
   {
     id: "information-we-collect",
-    title: "Information we collect",
+    title: "What information we collect and why",
     items: [
-      {
-        term: "Account details",
-        text: "Your name, email address, phone number, date of birth, gender and password. Passwords are stored only in encrypted (hashed) form. Your account may be created by you, or by a garage on your behalf when it registers your vehicle.",
-      },
-      {
-        term: "Vehicle details",
-        text: "License plate, make, model, year, fuel type and, where provided, the VIN of vehicles linked to your account.",
-      },
-      {
-        term: "Service records",
-        text: "The services performed on your vehicle, the garage and technician who performed them, dates, mileage, products used (such as engine oil), notes and costs.",
-      },
-      {
-        term: "Payment information",
-        text: "When you pay for a service, we record the mobile money phone number used, the amount, the payment status and the reference returned by our payment provider. We do not collect or store card numbers or mobile money PINs.",
-      },
-      {
-        term: "Garage business information",
-        text: "For garage accounts: the garage name, address, city, registration number and the business documents uploaded for verification.",
-      },
-      {
-        term: "Device information",
-        text: "A push notification token for your device, so we can send you notifications about your vehicles and services.",
-      },
+      { term: "Accounts and contact details", text: "We use your name, email, phone number and, where provided, date of birth and gender to create and manage your account. A garage can supply your details when it registers a vehicle for you. We store a password hash on the server and use account email to verify addresses and send password reset links." },
+      { term: "Vehicles and services", text: "We use license plates, vehicle specifications, ownership and transfer records, service dates, mileage, products used, notes and costs to link vehicles to owners, maintain service history and send reminders." },
+      { term: "Garage registration", text: "We collect business details such as the garage name, location and registration or tax number, as well as uploaded documents. Garage registration can require a copy of the owner’s national ID or passport. We use these details to review and approve garage accounts." },
+      { term: "Notifications", text: "If push notifications are enabled, CarSa registers a device push token and platform with your account so it can send service and vehicle updates. You can turn off notifications in your device settings." },
+      { term: "Payments", text: "For mobile money payments, we use the payment phone number, amount, status and transaction reference to collect payments and record the result." },
+      { term: "Referrals and payouts", text: "CarSa uses referral codes and linked garage records to attribute referrals and calculate commissions. Resellers requesting payouts can provide the payment method, account holder name, bank or mobile money account number, bank name and an optional note. On Android, the app can read a referral code passed through Google Play Install Referrer." },
+      { term: "Remembered sign-in", text: "CarSa can remember an email address on the device or in the browser. The web app also stores sign-in information in browser storage." },
     ],
   },
   {
-    id: "how-we-use",
-    title: "How we use your information",
-    items: [
-      { text: "To create and manage your account and let you sign in." },
-      { text: "To link vehicles to their owners and keep an accurate service history." },
-      { text: "To process payments for services and confirm when they succeed or fail." },
-      { text: "To send notifications, such as when a service starts or is completed, when a vehicle is added to your account, or when your next service is due." },
-      { text: "To send account emails, such as email verification codes." },
-      { text: "To verify and approve garages before they can use the platform." },
-      { text: "To produce reports for garages and for CarSa administrators, such as revenue and service activity." },
-      { text: "To keep the platform secure and to meet our legal obligations." },
+    id: "biometrics",
+    title: "Face ID and fingerprint sign-in",
+    paragraphs: [
+      "Biometric sign-in is optional. Your phone checks your face or fingerprint using its own biometric system. CarSa does not receive or send your biometric measurements or templates.",
+      "If you enable this feature, the app stores your CarSa password in biometric-protected storage on the device. After your phone verifies you, the app uses the saved password to sign in to CarSa’s server. You can turn off this feature in the app’s settings.",
     ],
   },
   {
     id: "sharing",
-    title: "Who we share it with",
-    paragraphs: ["We do not sell your personal information. We share it only as needed to run the service:"],
+    title: "Who receives information",
     items: [
-      {
-        term: "Garages",
-        text: "Garages that serve your vehicle can see your name, contact details, vehicle details and the service records they create.",
-      },
-      {
-        term: "Payment provider",
-        text: "Transpip processes mobile money payments. We send it the phone number, amount and your name and email so the payment can be collected.",
-      },
-      {
-        term: "Notifications",
-        text: "Google Firebase Cloud Messaging delivers push notifications to your device.",
-      },
-      {
-        term: "Email",
-        text: "Our email service provider delivers account emails such as verification codes.",
-      },
-      {
-        term: "Legal requirements",
-        text: "We may disclose information when required by law or to protect the rights and safety of our users and of CarSa.",
-      },
+      { term: "Garages and CarSa administrators", text: "Garages use owner contact, vehicle and service information for registration and servicing. CarSa administrators review garage information and uploaded documents, and manage accounts and records." },
+      { term: "TransPip Payments", text: "CarSa sends payment details such as the amount and mobile money phone number to process payments, along with the owner’s name and email when available." },
+      { term: "Google Firebase Cloud Messaging", text: "CarSa uses Firebase Cloud Messaging to deliver push notifications using device push tokens and notification content." },
+      { term: "Email delivery", text: "CarSa uses a configured mail provider to deliver verification messages, password reset links and other account emails." },
     ],
   },
   {
     id: "retention",
-    title: "How long we keep it",
+    title: "How long information is kept",
     paragraphs: [
-      "We keep your information for as long as your account is active. When you delete your account, we delete your account and the personal details linked to it, except where we must keep certain records (for example payment records) to meet legal or accounting obligations.",
+      "[Confirm how long CarSa retains accounts, service and financial records, identity documents, logs, and backups before publishing.]",
+      "The app’s account deletion feature removes the account and applicable linked database records. The deletion code does not establish when uploaded files or backups are removed. Reseller accounts with earnings or payout records can be deactivated while those records are kept.",
     ],
   },
   {
     id: "your-rights",
-    title: "Your choices and rights",
-    items: [
-      { term: "Access and correction", text: "You can view and update your profile details in the app at any time." },
-      { term: "Account deletion", text: "You can delete your account from the settings page in the CarSa app. You can also ask us to delete it by contacting us." },
-      { term: "Notifications", text: "You can turn off push notifications in your device settings." },
-      {
-        term: "Other requests",
-        text: "Under Rwanda's law on the protection of personal data and privacy, you may ask us for a copy of your data, object to its processing or ask us to restrict it. Contact us using the details below.",
-      },
-    ],
-  },
-  {
-    id: "security",
-    title: "Security",
+    title: "Access, correction and deletion",
     paragraphs: [
-      "We protect your information with measures such as encrypted connections, hashed passwords and access controls that limit each user to the data their role needs. No system is completely secure, but we work to protect your information and to respond quickly to any issue.",
-    ],
-  },
-  {
-    id: "children",
-    title: "Children",
-    paragraphs: [
-      "CarSa is intended for vehicle owners and garage staff. It is not directed at children, and we do not knowingly collect information from children.",
-    ],
-  },
-  {
-    id: "changes",
-    title: "Changes to this policy",
-    paragraphs: [
-      "We may update this policy from time to time. When we do, we will change the date at the top of this page, and for significant changes we will let you know in the app.",
+      "You can view your profile and vehicle or service records in the app. To request a copy of your personal information, correct a record, or ask for deletion, use the privacy contact below. Where available for your account, you can also use Delete account in the app’s settings.",
     ],
   },
 ];
@@ -168,7 +98,7 @@ export default function PrivacyPolicy() {
           className="mb-3 text-xs font-bold uppercase"
           style={{ fontFamily: "'Courier New', monospace", color: BRAND, letterSpacing: "0.28em" }}
         >
-          Legal
+          Draft for review
         </div>
         <h1
           className="text-4xl sm:text-5xl font-black uppercase leading-tight"
@@ -177,7 +107,7 @@ export default function PrivacyPolicy() {
           Privacy Policy
         </h1>
         <p className="mt-3 text-sm" style={{ color: `rgba(${DARK_RGB},0.65)` }}>
-          Last updated: {LAST_UPDATED}
+          Effective date: [confirm before publishing]
         </p>
 
         <nav
@@ -230,24 +160,9 @@ export default function PrivacyPolicy() {
             <p className="mt-3 text-[15px] leading-7" style={{ color: `rgba(${DARK_RGB},0.85)` }}>
               If you have questions about this policy or want to make a privacy request, contact us:
             </p>
-            <div
-              className="mt-4 p-5 rounded-lg bg-white border text-[15px] space-y-1"
-              style={{ borderColor: `rgba(${DARK_RGB},0.12)`, color: DARK }}
-            >
-              <div>
-                Email:{" "}
-                <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: DARK, fontWeight: 600 }}>
-                  {CONTACT_EMAIL}
-                </a>
-              </div>
-              <div>
-                Phone:{" "}
-                <a href={`tel:${CONTACT_PHONE.replace(/\s/g, "")}`} style={{ color: DARK, fontWeight: 600 }}>
-                  {CONTACT_PHONE}
-                </a>
-              </div>
-              <div>Kigali, Rwanda</div>
-            </div>
+            <p className="mt-3 text-[15px] leading-7" style={{ color: DARK }}>
+              [Confirm the email address or other contact for privacy requests before publishing.]
+            </p>
           </section>
         </div>
       </main>

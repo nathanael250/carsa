@@ -9,6 +9,7 @@ const BusinessDocument = require('./BusinessDocument');
 const EmailVerification = require('./EmailVerification');
 const {generateVerificationCode, hashCode, verifyCode} = require('../utils/tokenUtils');
 const {sendVerificationEmail, isEmailEnabled} = require('../utils/emailService');
+const passwordRecovery = require('../utils/passwordRecovery');
 const {createHttpError} = require('../utils/httpError');
 
 const User = sequelize.define('User', {
@@ -320,6 +321,9 @@ User.resendVerificationCode = async ({body}) => {
         data: {message: 'Verification code sent successfully'},
     };
 };
+
+User.requestPasswordReset = async ({body}) => passwordRecovery.requestPasswordReset(User, body);
+User.resetPasswordFromLink = async ({body}) => passwordRecovery.resetPassword(User, body);
 
 User.login = async ({body}) => {
     const {email, password} = body || {};
