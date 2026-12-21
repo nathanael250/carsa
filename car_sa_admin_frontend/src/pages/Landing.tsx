@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { PUBLIC_CONTACT } from "../utils/publicContact";
 import carsaLogo from "../assets/carsa.png";
 import appStoreLogo from "../assets/mobappLogo/AppStore.png";
-import androidLogo from "../assets/mobappLogo/android.svg";
+import googlePlayLogo from "../assets/mobappLogo/GooglePlay.png";
+import { PLAY_STORE_URL } from "../utils/referral";
 
 const BRAND = "#FEA14C";
 const BRAND_RGB = "254,161,76";
@@ -24,20 +25,18 @@ const FOOTER_SOCIAL = [
   { label: "WhatsApp", href: "https://wa.me/250787836784" },
 ];
 
-const APP_DOWNLOADS = [
+const APP_STORES = [
   {
-    label: "Download APK",
-    logo: androidLogo,
-    eyebrow: "Android installer",
-    href: "/downloads/carsa.apk",
-    download: "carsa.apk",
+    label: "Google Play",
+    logo: googlePlayLogo,
+    eyebrow: "Get it on",
+    href: PLAY_STORE_URL,
   },
   {
     label: "App Store",
     logo: appStoreLogo,
     eyebrow: "Download on the",
     href: "https://www.apple.com/app-store/",
-    download: undefined,
   },
 ];
 
@@ -380,25 +379,24 @@ export default function HeroSection() {
             Expert diagnostics, elite repairs, and precision tuning — your vehicle deserves nothing less than perfection.
           </p>
 
-          {/* App downloads */}
+          {/* App stores */}
           <div className="flex flex-col sm:flex-row items-center gap-4 mt-2">
-            {APP_DOWNLOADS.map((store) => {
-              const isAndroidApk = store.label === "Download APK";
+            {APP_STORES.map((store) => {
+              const isGooglePlay = store.href === PLAY_STORE_URL;
 
               return (
                 <a
                   key={store.label}
                   href={store.href}
-                  download={store.download}
-                  target={store.download ? undefined : "_blank"}
-                  rel={store.download ? undefined : "noreferrer"}
+                  target="_blank"
+                  rel="noreferrer"
                   className="flex min-w-[255px] items-center gap-4 px-6 py-4 transition-all duration-300"
                   style={{
                     fontFamily: "'Courier New', monospace",
-                    color: isAndroidApk ? DARK : BRAND,
-                    background: isAndroidApk ? `rgba(${DARK_RGB},0.08)` : `rgba(${BRAND_RGB},0.08)`,
-                    border: `1px solid ${isAndroidApk ? `rgba(${DARK_RGB},0.42)` : `rgba(${BRAND_RGB},0.42)`}`,
-                    boxShadow: isAndroidApk
+                    color: isGooglePlay ? DARK : BRAND,
+                    background: isGooglePlay ? `rgba(${DARK_RGB},0.08)` : `rgba(${BRAND_RGB},0.08)`,
+                    border: `1px solid ${isGooglePlay ? `rgba(${DARK_RGB},0.42)` : `rgba(${BRAND_RGB},0.42)`}`,
+                    boxShadow: isGooglePlay
                       ? `0 10px 30px rgba(${DARK_RGB},0.08)`
                       : `0 10px 30px rgba(${BRAND_RGB},0.06)`,
                     clipPath: "polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%)",
@@ -406,17 +404,17 @@ export default function HeroSection() {
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = "translateY(-1px)";
-                    e.currentTarget.style.background = isAndroidApk ? `rgba(${DARK_RGB},0.14)` : `rgba(${BRAND_RGB},0.14)`;
-                    e.currentTarget.style.borderColor = isAndroidApk ? DARK : BRAND;
-                    e.currentTarget.style.boxShadow = isAndroidApk
+                    e.currentTarget.style.background = isGooglePlay ? `rgba(${DARK_RGB},0.14)` : `rgba(${BRAND_RGB},0.14)`;
+                    e.currentTarget.style.borderColor = isGooglePlay ? DARK : BRAND;
+                    e.currentTarget.style.boxShadow = isGooglePlay
                       ? `0 14px 34px rgba(${DARK_RGB},0.14)`
                       : `0 14px 34px rgba(${BRAND_RGB},0.12)`;
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = "translateY(0)";
-                    e.currentTarget.style.background = isAndroidApk ? `rgba(${DARK_RGB},0.08)` : `rgba(${BRAND_RGB},0.08)`;
-                    e.currentTarget.style.borderColor = isAndroidApk ? `rgba(${DARK_RGB},0.42)` : `rgba(${BRAND_RGB},0.42)`;
-                    e.currentTarget.style.boxShadow = isAndroidApk
+                    e.currentTarget.style.background = isGooglePlay ? `rgba(${DARK_RGB},0.08)` : `rgba(${BRAND_RGB},0.08)`;
+                    e.currentTarget.style.borderColor = isGooglePlay ? `rgba(${DARK_RGB},0.42)` : `rgba(${BRAND_RGB},0.42)`;
+                    e.currentTarget.style.boxShadow = isGooglePlay
                       ? `0 10px 30px rgba(${DARK_RGB},0.08)`
                       : `0 10px 30px rgba(${BRAND_RGB},0.06)`;
                   }}
@@ -431,7 +429,7 @@ export default function HeroSection() {
                     <div
                       className="text-[11px] font-bold uppercase"
                       style={{
-                        color: isAndroidApk ? `rgba(${DARK_RGB},0.85)` : `rgba(${BRAND_RGB},0.95)`,
+                        color: isGooglePlay ? `rgba(${DARK_RGB},0.85)` : `rgba(${BRAND_RGB},0.95)`,
                         letterSpacing: "0.2em",
                         lineHeight: 1.2,
                       }}
@@ -442,7 +440,7 @@ export default function HeroSection() {
                       className="text-xl font-black"
                       style={{
                         fontFamily: "'Georgia', 'Times New Roman', serif",
-                        color: isAndroidApk ? DARK : BRAND,
+                        color: isGooglePlay ? DARK : BRAND,
                         letterSpacing: "0.01em",
                         lineHeight: 1.1,
                       }}
