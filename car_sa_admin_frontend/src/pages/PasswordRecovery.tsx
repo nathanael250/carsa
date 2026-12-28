@@ -8,7 +8,8 @@ const fieldClass = 'mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text
 export default function PasswordRecovery() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
-  const [reset, setReset] = useState(false);
+  const [step, setStep] = useState<'email' | 'code' | 'password'>('email');
+  const [resetToken, setResetToken] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [busy, setBusy] = useState(false);
@@ -18,7 +19,7 @@ export default function PasswordRecovery() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || done) return;
-    if (reset && password !== confirmation) {
+    if (step === 'password' && password !== confirmation) {
       setError('Passwords do not match.');
       return;
     }
@@ -26,20 +27,32 @@ export default function PasswordRecovery() {
     setBusy(true);
     setError('');
     try {
-      const response = reset
-        ? await api.resetPassword(email.trim(), code, password)
+      if (step === 'code') {
+        const response = await api.verifyPasswordResetCode(email.trim(), code);
+        if (!response.data?.reset_token || response.error) {
+          setError(response.error || 'Unable to verify the code. Try again.');
+          return;
+        }
+        setResetToken(response.data.reset_token);
+        setCode('');
+        setStep('password');
+        return;
+      }
+
+      const response = step === 'password'
+        ? await api.resetPassword(email.trim(), resetToken, password)
         : await api.requestPasswordReset(email.trim());
       if (response.error) {
         setError(response.error);
         return;
       }
-      if (reset) {
+      if (step === 'password') {
         setDone(true);
-        setCode('');
+        setResetToken('');
         setPassword('');
         setConfirmation('');
       } else {
-        setReset(true);
+        setStep('code');
       }
     } finally {
       setBusy(false);
@@ -51,7 +64,7 @@ export default function PasswordRecovery() {
       <section className="w-full max-w-md rounded-2xl bg-white p-6 shadow sm:p-8">
         <img src={logo} alt="CarSa" className="mx-auto mb-5 h-14 w-auto" />
         <h1 className="text-2xl font-semibold text-[#2F4858]">
-          {reset ? 'Choose a new password' : 'Forgot your password?'}
+          {step === 'password' ? 'Choose a new password' : step === 'code' ? 'Verify your code' : 'Forgot your password?'}
         </h1>
         {done ? (
           <p role="status" className="mt-4 text-[#2F4858]">
@@ -59,7 +72,7 @@ export default function PasswordRecovery() {
           </p>
         ) : (
           <form onSubmit={submit} className="mt-5 space-y-4">
-            {reset ? (
+            {step === 'code' && (
               <>
                 <p className="text-sm text-[#2F4858]">
                   If an account exists for {email.trim()}, we sent a six-digit code. Check your inbox and spam folder.
@@ -71,6 +84,10 @@ export default function PasswordRecovery() {
                     required autoComplete="one-time-code" disabled={busy} value={code}
                     onChange={(event) => setCode(event.target.value)} />
                 </label>
+              </>
+            )}
+            {step === 'password' && (
+              <>
                 <label className="block text-sm font-medium text-[#2F4858]">
                   New password (at least 8 characters)
                   <input className={fieldClass} type="password" required minLength={8} autoComplete="new-password"
@@ -82,7 +99,8 @@ export default function PasswordRecovery() {
                     disabled={busy} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
                 </label>
               </>
-            ) : (
+            )}
+            {step === 'email' && (
               <label className="block text-sm font-medium text-[#2F4858]">
                 Account email address
                 <input className={fieldClass} type="email" required maxLength={254} autoComplete="email"
@@ -96,11 +114,11 @@ export default function PasswordRecovery() {
             )}
             <button type="submit" disabled={busy}
               className="w-full rounded-lg bg-[#2F4858] px-4 py-3 font-semibold text-white disabled:opacity-60">
-              {busy ? 'Please wait…' : reset ? 'Reset password' : 'Send reset code'}
+              {busy ? 'Please wait…' : step === 'password' ? 'Reset password' : step === 'code' ? 'Verify code' : 'Send reset code'}
             </button>
-            {reset && (
+            {step !== 'email' && (
               <button type="button" disabled={busy} className="text-sm text-[#2F4858] underline"
-                onClick={() => { setReset(false); setCode(''); setPassword(''); setConfirmation(''); setError(''); }}>
+                onClick={() => { setStep('email'); setResetToken(''); setCode(''); setPassword(''); setConfirmation(''); setError(''); }}>
                 Request another code
               </button>
             )}

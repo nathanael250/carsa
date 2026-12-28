@@ -8,6 +8,7 @@ class Commands {
             // User
             'REGISTER_USER',
             'REQUEST_PASSWORD_RESET',
+            'VERIFY_PASSWORD_RESET_CODE',
             'RESET_PASSWORD',
             'VERIFY_EMAIL',
             'RESEND_VERIFICATION_CODE',
@@ -123,6 +124,7 @@ class Commands {
         // User
         cmd['REGISTER_USER'] = {model: 'User', method: 'register', return: 'promise'};
         cmd['REQUEST_PASSWORD_RESET'] = {model: 'User', method: 'requestPasswordReset', return: 'promise'};
+        cmd['VERIFY_PASSWORD_RESET_CODE'] = {model: 'User', method: 'verifyPasswordResetCode', return: 'promise'};
         cmd['RESET_PASSWORD'] = {model: 'User', method: 'resetPasswordWithCode', return: 'promise'};
         cmd['VERIFY_EMAIL'] = {model: 'User', method: 'verifyEmail', return: 'promise'};
         cmd['RESEND_VERIFICATION_CODE'] = {model: 'User', method: 'resendVerificationCode', return: 'promise'};

@@ -138,6 +138,7 @@ class ApiService {
     return (
       command === 'LOGIN' ||
       command === 'REQUEST_PASSWORD_RESET' ||
+      command === 'VERIFY_PASSWORD_RESET_CODE' ||
       command === 'RESET_PASSWORD' ||
       command === 'REGISTER_USER' ||
       command === 'VERIFY_EMAIL' ||
@@ -303,9 +304,15 @@ class ApiService {
     });
   }
 
-  async resetPassword(email: string, code: string, password: string) {
+  async verifyPasswordResetCode(email: string, code: string) {
+    return this.requestCommand<{ reset_token: string }>('VERIFY_PASSWORD_RESET_CODE', {
+      body: { email, code },
+    });
+  }
+
+  async resetPassword(email: string, resetToken: string, password: string) {
     return this.requestCommand<{ message: string }>('RESET_PASSWORD', {
-      body: { email, code, new_password: password },
+      body: { email, reset_token: resetToken, new_password: password },
     });
   }
 

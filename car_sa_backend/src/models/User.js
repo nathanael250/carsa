@@ -324,6 +324,7 @@ User.resendVerificationCode = async ({body}) => {
 };
 
 User.requestPasswordReset = async ({body}) => passwordRecovery.requestPasswordReset(User, body);
+User.verifyPasswordResetCode = async ({body}) => passwordRecovery.verifyPasswordResetCode(User, body);
 User.resetPasswordWithCode = async ({body}) => passwordRecovery.resetPassword(User, body);
 
 User.login = async ({body}) => {
