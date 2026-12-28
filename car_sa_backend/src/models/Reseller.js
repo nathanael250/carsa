@@ -41,7 +41,7 @@ ResellerCommission.belongsTo(Garage, {foreignKey: 'garage_id', as: 'garage', con
 ResellerPayout.belongsTo(User, {foreignKey: 'reseller_user_id', as: 'reseller', constraints: false});
 ResellerPayout.belongsTo(User, {foreignKey: 'reviewed_by_user_id', as: 'reviewed_by', constraints: false});
 
-const userAttributes = ['id', 'name', 'email', 'phone', 'active', 'created_at'];
+const userAttributes = ['id', 'name', 'email', 'phone', 'active', 'created_at', 'car_owner_access'];
 
 function formatRwf(amount) {
     return `RWF ${Number(amount || 0).toLocaleString('en-US')}`;
@@ -177,6 +177,7 @@ function serializeReseller(profile, balance, referredGaragesCount = 0) {
         email: user.email,
         phone: user.phone,
         active: user.active,
+        car_owner_access: user.car_owner_access,
         created_at: user.get('created_at') || user.createdAt,
         ...serializeProfile(profile),
         notes: profile.notes,
@@ -493,7 +494,7 @@ Reseller.getReseller = async ({params}) => {
 
 Reseller.updateReseller = async ({params, body}) => {
     const {id} = params || {};
-    const {name, email, phone, password, active, commission_type, commission_value, notes} = body || {};
+    const {name, email, phone, password, active, car_owner_access, commission_type, commission_value, notes} = body || {};
     const profile = await findProfileOrFail(id);
     const user = await User.findByPk(profile.user_id);
 
@@ -506,6 +507,12 @@ Reseller.updateReseller = async ({params, body}) => {
     }
     if (phone !== undefined) userUpdate.phone = phone || null;
     if (active !== undefined) userUpdate.active = !!active;
+    if (car_owner_access !== undefined) {
+        if (typeof car_owner_access !== 'boolean' || user.role !== 'reseller') {
+            throw createHttpError('Car owner access can only be set for a reseller account.', 400);
+        }
+        userUpdate.car_owner_access = car_owner_access;
+    }
     if (email !== undefined) {
         const normalizedEmail = String(email).trim();
         const existing = await User.findOne({where: {email: normalizedEmail}});

@@ -65,6 +65,7 @@ export interface ResellerBalance {
 }
 
 export interface Reseller extends ResellerBalance {
+  car_owner_access: boolean;
   id: number;
   name: string;
   email: string;
@@ -302,9 +303,9 @@ class ApiService {
     });
   }
 
-  async resetPassword(token: string, password: string) {
+  async resetPassword(email: string, code: string, password: string) {
     return this.requestCommand<{ message: string }>('RESET_PASSWORD', {
-      body: { token, new_password: password },
+      body: { email, code, new_password: password },
     });
   }
 
@@ -888,6 +889,7 @@ class ApiService {
       phone?: string;
       password?: string;
       active?: boolean;
+      car_owner_access?: boolean;
       commission_type?: CommissionType;
       commission_value?: number;
       notes?: string;

@@ -21,6 +21,7 @@ const User = sequelize.define('User', {
     date_of_birth: {type: DataTypes.DATE, allowNull: true},
     gender: {type: DataTypes.STRING(10), allowNull: true},
     role: {type: DataTypes.ENUM('super_admin', 'garage_admin', 'service_technician', 'car_owner', 'reseller'), allowNull: false, defaultValue: 'car_owner'},
+    car_owner_access: {type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false},
     password_hash: {type: DataTypes.TEXT, allowNull: false},
     garage_id: {type: DataTypes.INTEGER, allowNull: true},
     active: {type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true},
@@ -323,7 +324,7 @@ User.resendVerificationCode = async ({body}) => {
 };
 
 User.requestPasswordReset = async ({body}) => passwordRecovery.requestPasswordReset(User, body);
-User.resetPasswordFromLink = async ({body}) => passwordRecovery.resetPassword(User, body);
+User.resetPasswordWithCode = async ({body}) => passwordRecovery.resetPassword(User, body);
 
 User.login = async ({body}) => {
     const {email, password} = body || {};
@@ -360,6 +361,13 @@ User.login = async ({body}) => {
         data: {
             message: 'Login successful',
             token,
+            ...(user.role === 'reseller' && user.car_owner_access ? {
+                car_owner_token: jwt.sign(
+                    {id: user.id, role: 'car_owner', reseller_owner_mode: true},
+                    process.env.JWT_SECRET,
+                    {expiresIn: '1h'}
+                ),
+            } : {}),
             user: {
                 id: user.id,
                 role: user.role,
@@ -418,7 +426,7 @@ User.getCurrentUser = async ({user}) => {
     return {
         status: 200,
         data: {
-            user: currentUser,
+            user: {...currentUser.toJSON(), role: user.role},
         },
     };
 };
@@ -458,7 +466,9 @@ User.searchUser = async ({body}) => {
 
     const where = {};
     // Optional: only look among one type of account (the vehicle transfer searches car owners only).
-    if (role) {
+    if (role === 'car_owner') {
+        where[Op.or] = [{role: 'car_owner'}, {role: 'reseller', car_owner_access: true, active: true}];
+    } else if (role) {
         where.role = String(role);
     }
     if (email) {
@@ -481,7 +491,7 @@ User.searchUser = async ({body}) => {
         status: 200,
         data: {
             message: 'User found',
-            user,
+            user: role === 'car_owner' ? {...user.toJSON(), role} : user,
         },
     };
 };
@@ -1184,6 +1194,10 @@ User.deleteMyAccount = async ({user}) => {
 
     if (user.role === 'super_admin') {
         throw createHttpError('Super admin accounts cannot be deleted from the mobile app', 403);
+    }
+
+    if (user.reseller_owner_mode) {
+        throw createHttpError('Contact support to delete an account with reseller access.', 403);
     }
 
     return deleteAccountWithDetails(user.id);

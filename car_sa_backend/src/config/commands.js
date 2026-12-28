@@ -123,7 +123,7 @@ class Commands {
         // User
         cmd['REGISTER_USER'] = {model: 'User', method: 'register', return: 'promise'};
         cmd['REQUEST_PASSWORD_RESET'] = {model: 'User', method: 'requestPasswordReset', return: 'promise'};
-        cmd['RESET_PASSWORD'] = {model: 'User', method: 'resetPasswordFromLink', return: 'promise'};
+        cmd['RESET_PASSWORD'] = {model: 'User', method: 'resetPasswordWithCode', return: 'promise'};
         cmd['VERIFY_EMAIL'] = {model: 'User', method: 'verifyEmail', return: 'promise'};
         cmd['RESEND_VERIFICATION_CODE'] = {model: 'User', method: 'resendVerificationCode', return: 'promise'};
         cmd['LOGIN'] = {model: 'User', method: 'login', return: 'promise'};

@@ -148,7 +148,7 @@ const sendCarRegisterRequestEmail = async (email, requestId, garageName, license
     }
 };
 
-const sendPasswordResetEmail = async (email, resetUrl) => {
+const sendPasswordResetEmail = async (email, code) => {
     if (!transporter) return false;
     try {
         await transporter.sendMail({
@@ -156,9 +156,9 @@ const sendPasswordResetEmail = async (email, resetUrl) => {
             to: email,
             subject: 'Reset your CarSa password',
             text: [
-                'Open this link to choose a new CarSa password:',
-                resetUrl,
-                'The link expires in 30 minutes. If you did not request a password reset, ignore this email.',
+                'Enter this code in CarSa to choose a new password:',
+                code,
+                'The code expires in 10 minutes. If you did not request a password reset, ignore this email.',
             ].join('\n\n'),
         });
         return true;

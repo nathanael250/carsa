@@ -1,15 +1,14 @@
 import { type FormEvent, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import logo from '../assets/carsa.png';
 import api from '../services/api';
 
 const fieldClass = 'mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-[#2F4858]';
 
-export default function PasswordRecovery({ reset = false }: { reset?: boolean }) {
-  const { hash } = useLocation();
-  const navigate = useNavigate();
-  const token = new URLSearchParams(hash.slice(1)).get('token');
+export default function PasswordRecovery() {
   const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [reset, setReset] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [busy, setBusy] = useState(false);
@@ -18,7 +17,7 @@ export default function PasswordRecovery({ reset = false }: { reset?: boolean })
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || done || (reset && !token)) return;
+    if (busy || done) return;
     if (reset && password !== confirmation) {
       setError('Passwords do not match.');
       return;
@@ -27,17 +26,21 @@ export default function PasswordRecovery({ reset = false }: { reset?: boolean })
     setBusy(true);
     setError('');
     try {
-      const response = reset && token
-        ? await api.resetPassword(token, password)
+      const response = reset
+        ? await api.resetPassword(email.trim(), code, password)
         : await api.requestPasswordReset(email.trim());
       if (response.error) {
         setError(response.error);
         return;
       }
-      setDone(true);
-      setPassword('');
-      setConfirmation('');
-      if (reset) navigate('/reset-password', { replace: true });
+      if (reset) {
+        setDone(true);
+        setCode('');
+        setPassword('');
+        setConfirmation('');
+      } else {
+        setReset(true);
+      }
     } finally {
       setBusy(false);
     }
@@ -52,18 +55,22 @@ export default function PasswordRecovery({ reset = false }: { reset?: boolean })
         </h1>
         {done ? (
           <p role="status" className="mt-4 text-[#2F4858]">
-            {reset
-              ? 'Your password has been reset. You can now sign in with your new password.'
-              : 'If an account exists for that email, a password reset link will be sent. Check your inbox and spam folder.'}
-          </p>
-        ) : reset && !token ? (
-          <p role="alert" className="mt-4 text-[#2F4858]">
-            This reset link is incomplete. <Link to="/forgot-password" className="underline">Request a new link</Link>.
+            Your password has been reset. You can now sign in with your new password.
           </p>
         ) : (
           <form onSubmit={submit} className="mt-5 space-y-4">
             {reset ? (
               <>
+                <p className="text-sm text-[#2F4858]">
+                  If an account exists for {email.trim()}, we sent a six-digit code. Check your inbox and spam folder.
+                  Wait at least one minute before requesting another code.
+                </p>
+                <label className="block text-sm font-medium text-[#2F4858]">
+                  Email code
+                  <input className={fieldClass} inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
+                    required autoComplete="one-time-code" disabled={busy} value={code}
+                    onChange={(event) => setCode(event.target.value)} />
+                </label>
                 <label className="block text-sm font-medium text-[#2F4858]">
                   New password (at least 8 characters)
                   <input className={fieldClass} type="password" required minLength={8} autoComplete="new-password"
@@ -84,13 +91,19 @@ export default function PasswordRecovery({ reset = false }: { reset?: boolean })
             )}
             {error && (
               <p role="alert" className="text-sm text-red-700">
-                {error}{reset && <> <Link to="/forgot-password" className="underline">Request a new link</Link>.</>}
+                {error}
               </p>
             )}
             <button type="submit" disabled={busy}
               className="w-full rounded-lg bg-[#2F4858] px-4 py-3 font-semibold text-white disabled:opacity-60">
-              {busy ? 'Please wait…' : reset ? 'Reset password' : 'Send reset link'}
+              {busy ? 'Please wait…' : reset ? 'Reset password' : 'Send reset code'}
             </button>
+            {reset && (
+              <button type="button" disabled={busy} className="text-sm text-[#2F4858] underline"
+                onClick={() => { setReset(false); setCode(''); setPassword(''); setConfirmation(''); setError(''); }}>
+                Request another code
+              </button>
+            )}
           </form>
         )}
         <Link to="/login" className="mt-6 inline-block text-sm text-[#2F4858] underline underline-offset-4">

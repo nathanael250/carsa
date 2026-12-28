@@ -87,7 +87,8 @@ VehicleTransfer.transferVehicle = async ({params, body, user}) => {
         newOwner = await User.findOne({where: {email: String(new_owner_email).trim()}});
     }
 
-    if (newOwner && newOwner.role !== 'car_owner') {
+    if (newOwner && newOwner.role !== 'car_owner' &&
+        !(newOwner.role === 'reseller' && newOwner.active && newOwner.car_owner_access)) {
         throw createHttpError('The new owner must be a car owner account. Use a different email.', 400);
     }
     if (newOwner && newOwner.id === vehicle.owner_id) {

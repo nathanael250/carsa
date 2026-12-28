@@ -32,15 +32,17 @@ class AuthMiddleware {
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
             
             const dbUser = await User.findByPk(decoded.id, {
-                attributes: ['id', 'role', 'garage_id'],
+                attributes: ['id', 'role', 'garage_id', 'active', 'car_owner_access'],
             });
-            if (!dbUser) {
+            const ownerMode = decoded.reseller_owner_mode === true;
+            if (!dbUser || (ownerMode && !(dbUser.active && dbUser.role === 'reseller' && dbUser.car_owner_access))) {
                 return res.status(401).json({ error: 'User not found' });
             }
 
             req.user = {
                 id: dbUser.id,
-                role: dbUser.role,
+                role: ownerMode ? 'car_owner' : dbUser.role,
+                reseller_owner_mode: ownerMode,
                 garage_id: dbUser.garage_id,
             };
 
@@ -79,9 +81,10 @@ class AuthMiddleware {
 
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
             const dbUser = await User.findByPk(decoded.id, {
-                attributes: ['id', 'role', 'garage_id'],
+                attributes: ['id', 'role', 'garage_id', 'active', 'car_owner_access'],
             });
-            if (!dbUser) {
+            const ownerMode = decoded.reseller_owner_mode === true;
+            if (!dbUser || (ownerMode && !(dbUser.active && dbUser.role === 'reseller' && dbUser.car_owner_access))) {
                 // Optional auth should not block public commands.
                 req.user = null;
                 req.authError = 'User not found';
@@ -90,7 +93,8 @@ class AuthMiddleware {
 
             req.user = {
                 id: dbUser.id,
-                role: dbUser.role,
+                role: ownerMode ? 'car_owner' : dbUser.role,
+                reseller_owner_mode: ownerMode,
                 garage_id: dbUser.garage_id,
             };
 

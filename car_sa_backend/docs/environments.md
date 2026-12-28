@@ -51,8 +51,7 @@ Every setting must therefore be in `.env.testing` / `.env.production`.
 For email password resets, set `EMAIL_ENABLED=true` and configure `EMAIL_HOST`, `EMAIL_PORT`,
 `EMAIL_USER` and `EMAIL_PASS` in the active backend environment file. The CarSa production example
 uses the cPanel outgoing server `whm-market04.aos.rw` on port `465` with implicit TLS.
-Set `PASSWORD_RESET_WEB_URL` to the HTTPS origin of the matching CarSa web frontend.
-The frontend must serve the SPA at `/reset-password`. Each reset link expires after 30 minutes.
+Email reset codes expire after 10 minutes and allow five attempts. Run password recovery on one backend process because codes are stored in process memory and are cleared on restart.
 
 
 ## 3. Admin panel

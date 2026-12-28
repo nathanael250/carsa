@@ -156,6 +156,18 @@ const ResellerDetails = () => {
             <p className="text-sm text-gray-700 mt-3">
               Commission: <span className="font-medium">{formatCommission(reseller.commission_type, reseller.commission_value)}</span>
             </p>
+            <label className="mt-3 flex items-center gap-2 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                checked={Boolean(reseller.car_owner_access)}
+                disabled={busy}
+                onChange={(event) => {
+                  const car_owner_access = event.currentTarget.checked;
+                  void runAction(() => api.updateReseller(reseller.id, { car_owner_access }));
+                }}
+              />
+              Allow car owner access
+            </label>
             {reseller.notes && <p className="text-sm text-gray-500 mt-1">Notes: {reseller.notes}</p>}
           </div>
 

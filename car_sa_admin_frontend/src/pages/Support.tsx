@@ -41,7 +41,7 @@ export default function Support() {
               ))}
             </dl>
             <p className="mt-4 text-sm leading-6">
-              Describe what happened and include any error message. Keep passwords, reset links,
+              Describe what happened and include any error message. Keep passwords, reset codes,
               and copies of identity documents private.
             </p>
           </section>

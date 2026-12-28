@@ -59,8 +59,8 @@ function App() {
             )
           }
         />
-        <Route path="/forgot-password" element={<PasswordRecovery key="request" />} />
-        <Route path="/reset-password" element={<PasswordRecovery key="reset" reset />} />
+        <Route path="/forgot-password" element={<PasswordRecovery />} />
+        <Route path="/reset-password" element={<Navigate to="/forgot-password" replace />} />
         <Route path="/register-garage-admin" element={<RegisterGarageAdmin />} />
         <Route path="/join" element={<JoinReferral />} />
         <Route path="/join/:code" element={<JoinReferral />} />

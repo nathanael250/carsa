@@ -163,7 +163,8 @@ Garage.registerVehicle = async ({body, user}) => {
         owner = await User.findOne({where: {email: owner_email.trim()}});
     }
 
-    if (owner && owner.role !== 'car_owner') {
+    if (owner && owner.role !== 'car_owner' &&
+        !(owner.role === 'reseller' && owner.active && owner.car_owner_access)) {
         throw createHttpError('This account is not a car owner account. Use a different email.', 400);
     }
 

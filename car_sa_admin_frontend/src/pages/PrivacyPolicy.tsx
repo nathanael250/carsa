@@ -26,7 +26,7 @@ const SECTIONS: Section[] = [
     id: "information-we-collect",
     title: "What information we collect and why",
     items: [
-      { term: "Accounts and contact details", text: "We use your name, email, phone number and, where provided, date of birth and gender to create and manage your account. A garage can supply your details when it registers a vehicle for you. We store a password hash on the server and use account email to verify addresses and send password reset links." },
+      { term: "Accounts and contact details", text: "We use your name, email, phone number and, where provided, date of birth and gender to create and manage your account. A garage can supply your details when it registers a vehicle for you. We store a password hash on the server and use account email to verify addresses and send password reset codes." },
       { term: "Vehicles and services", text: "We use license plates, vehicle specifications, ownership and transfer records, service dates, mileage, products used, notes and costs to link vehicles to owners, maintain service history and send reminders." },
       { term: "Garage registration", text: "We collect business details such as the garage name, location and registration or tax number, as well as uploaded documents. Garage registration can require a copy of the owner’s national ID or passport. We use these details to review and approve garage accounts." },
       { term: "Notifications", text: "If push notifications are enabled, CarSa registers a device push token and platform with your account so it can send service and vehicle updates. You can turn off notifications in your device settings." },
@@ -50,7 +50,7 @@ const SECTIONS: Section[] = [
       { term: "Garages and CarSa administrators", text: "Garages use owner contact, vehicle and service information for registration and servicing. CarSa administrators review garage information and uploaded documents, and manage accounts and records." },
       { term: "TransPip Payments", text: "CarSa sends payment details such as the amount and mobile money phone number to process payments, along with the owner’s name and email when available." },
       { term: "Google Firebase Cloud Messaging", text: "CarSa uses Firebase Cloud Messaging to deliver push notifications using device push tokens and notification content." },
-      { term: "Email delivery", text: "CarSa uses a configured mail provider to deliver verification messages, password reset links and other account emails." },
+      { term: "Email delivery", text: "CarSa uses a configured mail provider to deliver verification messages, password reset codes and other account emails." },
     ],
   },
   {
