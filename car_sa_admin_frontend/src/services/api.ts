@@ -133,6 +133,15 @@ export interface ResellerDetailsData {
   payouts: ResellerPayout[];
 }
 
+export type MileageBroadcast = { state: 'idle' } | {
+  state: 'running' | 'completed' | 'failed';
+  in_app: number;
+  push_accepted: number;
+  push_failed: number;
+  no_push: number;
+  errors: number;
+};
+
 class ApiService {
   private isPublicAuthCommand(command: string): boolean {
     return (
@@ -826,6 +835,14 @@ class ApiService {
     }>('CHECK_SERVICE_PAYMENT_STATUS', {
       params: { id },
     });
+  }
+
+  async sendMileageReminderBroadcast() {
+    return this.requestCommand<MileageBroadcast>('SEND_MILEAGE_REMINDER_BROADCAST', {});
+  }
+
+  async getMileageReminderBroadcast() {
+    return this.requestCommand<MileageBroadcast>('GET_MILEAGE_REMINDER_BROADCAST', {});
   }
 
   async getNotifications(params?: { read?: boolean; type?: string; limit?: number; offset?: number }) {

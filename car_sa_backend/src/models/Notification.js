@@ -1,4 +1,4 @@
-const {DataTypes} = require('sequelize');
+const {DataTypes, Op} = require('sequelize');
 const {sequelize} = require('../config/database');
 const User = require('./User');
 const CarRegisterRequest = require('./CarRegisterRequest');
@@ -221,5 +221,72 @@ Notification.createAndDispatch = async (values) => {
 
     return notification;
 };
+
+let mileageBroadcast = null;
+
+async function runMileageBroadcast(report) {
+    let afterId = 0;
+    try {
+        while (true) {
+            const owners = await User.findAll({
+                attributes: ['id'],
+                where: {
+                    id: {[Op.gt]: afterId},
+                    active: true,
+                    mileage_reminder_days: {[Op.gt]: 0},
+                    [Op.or]: [{role: 'car_owner'}, {role: 'reseller', car_owner_access: true}],
+                },
+                order: [['id', 'ASC']],
+                limit: 100,
+            });
+            if (!owners.length) break;
+
+            for (const owner of owners) {
+                try {
+                    const notification = await Notification.create({
+                        user_id: owner.id,
+                        type: 'service_request',
+                        title: 'Check your vehicle mileage',
+                        message: "Check your odometer and compare it with your next-service mileage in CarSa so you don't miss your next service.",
+                        metadata: {reminder: 'mileage_check', source: 'admin_broadcast'},
+                    });
+                    report.in_app += 1;
+                    const push = await Notification.dispatchPushForNotification(notification);
+                    report.push_accepted += push.sent_count;
+                    report.push_failed += push.failed_count;
+                    if (!push.sent_count && !push.failed_count) report.no_push += 1;
+                } catch (error) {
+                    report.errors += 1;
+                    console.error('Mileage broadcast recipient failed:', owner.id, error.message);
+                }
+            }
+            afterId = owners[owners.length - 1].id;
+        }
+        report.state = 'completed';
+    } catch (error) {
+        report.state = 'failed';
+        console.error('Mileage reminder broadcast failed:', error.message);
+    } finally {
+        report.finished_at = Date.now();
+    }
+}
+
+Notification.sendMileageReminderBroadcast = async () => {
+    if (mileageBroadcast?.state === 'running' ||
+        (mileageBroadcast?.finished_at && Date.now() - mileageBroadcast.finished_at < 60_000)) {
+        throw createHttpError('A broadcast is running or just finished. Wait one minute before sending again.', 409);
+    }
+
+    const report = {
+        state: 'running', in_app: 0, push_accepted: 0, push_failed: 0, no_push: 0, errors: 0,
+    };
+    mileageBroadcast = report;
+    setImmediate(() => void runMileageBroadcast(report));
+    return {status: 202, data: report};
+};
+
+Notification.getMileageReminderBroadcast = async () => ({
+    status: 200, data: mileageBroadcast || {state: 'idle'},
+});
 
 module.exports = Notification;

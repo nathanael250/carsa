@@ -12,6 +12,7 @@ const Vehicle = sequelize.define('Vehicle', {
     year: {type: DataTypes.INTEGER, allowNull: true},
     vin: {type: DataTypes.STRING(50), allowNull: true},
     license_plate: {type: DataTypes.STRING(20), allowNull: false},
+    last_mileage_reminder_at: {type: DataTypes.DATE, allowNull: true},
     fuel_type: {type: DataTypes.STRING(20), allowNull: true},
 }, {
     tableName: 'vehicles',

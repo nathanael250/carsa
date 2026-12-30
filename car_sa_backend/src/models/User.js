@@ -21,6 +21,7 @@ const User = sequelize.define('User', {
     date_of_birth: {type: DataTypes.DATE, allowNull: true},
     gender: {type: DataTypes.STRING(10), allowNull: true},
     role: {type: DataTypes.ENUM('super_admin', 'garage_admin', 'service_technician', 'car_owner', 'reseller'), allowNull: false, defaultValue: 'car_owner'},
+    mileage_reminder_days: {type: DataTypes.INTEGER, allowNull: false, defaultValue: 7},
     car_owner_access: {type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false},
     password_hash: {type: DataTypes.TEXT, allowNull: false},
     garage_id: {type: DataTypes.INTEGER, allowNull: true},
@@ -402,6 +403,7 @@ User.getCurrentUser = async ({user}) => {
             'gender',
             'date_of_birth',
             'role',
+            'mileage_reminder_days',
             'email_verified',
             'approved',
             'garage_id',
@@ -502,8 +504,18 @@ User.updateProfile = async ({body, user}) => {
         throw createHttpError('Authentication required', 401);
     }
 
-    const {name, phone, gender, date_of_birth, email} = body || {};
+    const {name, phone, gender, date_of_birth, email, mileage_reminder_days} = body || {};
     const updateData = {};
+
+    if (mileage_reminder_days !== undefined) {
+        if (user.role !== 'car_owner') {
+            throw createHttpError('Only car owners can change mileage reminders.', 403);
+        }
+        if (![0, 7, 14, 30].includes(mileage_reminder_days)) {
+            throw createHttpError('Choose a mileage reminder frequency of 0, 7, 14 or 30 days.', 400);
+        }
+        updateData.mileage_reminder_days = mileage_reminder_days;
+    }
 
     if (name !== undefined) updateData.name = name;
     if (phone !== undefined) updateData.phone = phone;
@@ -520,7 +532,7 @@ User.updateProfile = async ({body, user}) => {
 
     await User.update(updateData, {where: {id: user.id}});
     const updated = await User.findByPk(user.id, {
-        attributes: ['id', 'name', 'email', 'phone', 'gender', 'date_of_birth', 'role'],
+        attributes: ['id', 'name', 'email', 'phone', 'gender', 'date_of_birth', 'role', 'mileage_reminder_days'],
     });
 
     return {

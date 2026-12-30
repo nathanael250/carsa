@@ -29,12 +29,14 @@ require('./models/BusinessDocument');
 require('./models/Reseller');
 require('./models/VehicleTransfer');
 const OilChangeReminder = require('./models/OilChangeReminder');
+const MileageReminder = require('./utils/mileageReminder');
 
 (async () => {
     await connectDB();
     // Not in tests or scripts that only import the app: only when the server process starts.
     if (require.main && /server\.js$/.test(require.main.filename)) {
         OilChangeReminder.startScheduler();
+        MileageReminder.startScheduler();
     }
 })();
 

@@ -42,6 +42,8 @@ class Commands {
             'TRANSFER_VEHICLE',
             'LIST_VEHICLE_TRANSFERS',
             'RUN_OIL_CHANGE_REMINDERS',
+            'SEND_MILEAGE_REMINDER_BROADCAST',
+            'GET_MILEAGE_REMINDER_BROADCAST',
             'FIND_VEHICLE_BY_LICENSE',
             'GARAGE_DASHBOARD_STATS',
             'REVENUE_REPORT',
@@ -157,6 +159,8 @@ class Commands {
         cmd['GARAGE_REGISTER_VEHICLE'] = {model: 'Garage', method: 'registerVehicle', return: 'promise'};
         cmd['TRANSFER_VEHICLE'] = {model: 'VehicleTransfer', method: 'transferVehicle', return: 'promise'};
         cmd['LIST_VEHICLE_TRANSFERS'] = {model: 'VehicleTransfer', method: 'listForVehicle', return: 'promise'};
+        cmd['SEND_MILEAGE_REMINDER_BROADCAST'] = {model: 'Notification', method: 'sendMileageReminderBroadcast', return: 'promise'};
+        cmd['GET_MILEAGE_REMINDER_BROADCAST'] = {model: 'Notification', method: 'getMileageReminderBroadcast', return: 'promise'};
         cmd['RUN_OIL_CHANGE_REMINDERS'] = {model: 'OilChangeReminder', method: 'runNow', return: 'promise'};
         cmd['FIND_VEHICLE_BY_LICENSE'] = {model: 'Garage', method: 'findVehicleByLicensePlate', return: 'promise'};
         cmd['GARAGE_DASHBOARD_STATS'] = {model: 'GarageDashboard', method: 'getDashboardStats', return: 'promise'};

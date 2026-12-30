@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import api from '../services/api';
+import api, { type MileageBroadcast } from '../services/api';
+import { authUtils } from '../utils/auth';
 
 interface NotificationItem {
   id: number;
@@ -20,6 +21,38 @@ const Notifications = () => {
   useEffect(() => {
     fetchNotifications();
   }, [filter]);
+
+  const isSuperAdmin = authUtils.normalizeRole(authUtils.getUser()?.role) === 'super_admin';
+  const [broadcast, setBroadcast] = useState<MileageBroadcast>({ state: 'idle' });
+  const [broadcastError, setBroadcastError] = useState('');
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    if (!isSuperAdmin) return;
+    let active = true;
+    const check = async () => {
+      const response = await api.getMileageReminderBroadcast();
+      if (active && response.data) setBroadcast(response.data);
+    };
+    void check();
+    const timer = window.setInterval(() => void check(), 4000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [isSuperAdmin]);
+
+  const sendMileageReminder = async () => {
+    if (sending || broadcast.state === 'running' ||
+        !window.confirm('Send a mileage reminder to all active car owners with mileage reminders enabled?')) return;
+
+    setSending(true);
+    setBroadcastError('');
+    try {
+      const response = await api.sendMileageReminderBroadcast();
+      if (response.error) setBroadcastError(response.error);
+      else if (response.data) setBroadcast(response.data);
+    } finally {
+      setSending(false);
+    }
+  };
 
   const fetchNotifications = async () => {
     setLoading(true);
@@ -110,6 +143,31 @@ const Notifications = () => {
           Mark All Read
         </button>
       </div>
+
+      {isSuperAdmin && (
+        <section className="space-y-3 rounded-lg border border-gray-200 bg-white p-4">
+          <h2 className="font-semibold text-gray-900">Mileage reminder</h2>
+          <p className="text-sm text-gray-600">
+            Remind active car owners to check their odometers. Owners who turned mileage reminders off are excluded.
+          </p>
+          <button
+            onClick={() => void sendMileageReminder()}
+            disabled={sending || broadcast.state === 'running'}
+            className="rounded-lg bg-[#2F4858] px-4 py-2 text-white disabled:opacity-50"
+          >
+            {sending || broadcast.state === 'running' ? 'Sending reminders…' : 'Send mileage reminder to car owners'}
+          </button>
+          {broadcastError && <p role="alert" className="text-sm text-red-700">{broadcastError}</p>}
+          {broadcast.state !== 'idle' && (
+            <p role="status" className="text-sm text-gray-700">
+              {broadcast.state === 'failed' ? 'Broadcast stopped before finishing. ' : ''}
+              In-app notifications: {broadcast.in_app}. Pushes accepted by Firebase: {broadcast.push_accepted}.
+              Failed push attempts: {broadcast.push_failed}. Owners without a push attempt: {broadcast.no_push}.
+              Other errors: {broadcast.errors}.
+            </p>
+          )}
+        </section>
+      )}
 
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 flex flex-col sm:flex-row gap-4">
         <div className="w-full sm:w-56">

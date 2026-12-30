@@ -41,6 +41,8 @@ const COMMAND_PERMISSIONS = {
     TRANSFER_VEHICLE: ['garage_admin', 'service_technician', 'super_admin'],
     LIST_VEHICLE_TRANSFERS: ['garage_admin', 'service_technician', 'super_admin', 'car_owner'],
     RUN_OIL_CHANGE_REMINDERS: ['super_admin'],
+    SEND_MILEAGE_REMINDER_BROADCAST: ['super_admin'],
+    GET_MILEAGE_REMINDER_BROADCAST: ['super_admin'],
     FIND_VEHICLE_BY_LICENSE: ['garage_admin', 'service_technician', 'super_admin'],
     LIST_SERVICE_CATALOGS: ['garage_admin', 'service_technician', 'super_admin'],
     GET_SERVICE_CATALOG: ['garage_admin', 'service_technician', 'super_admin'],
