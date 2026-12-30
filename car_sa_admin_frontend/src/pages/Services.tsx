@@ -30,6 +30,12 @@ const SERVICE_KIND_OPTIONS = [
 const getServiceKindLabel = (serviceKind: string | null | undefined) =>
   SERVICE_KIND_OPTIONS.find((option) => option.value === (serviceKind || ''))?.label || 'General service';
 
+function formatRecommendedInterval(service: Service) {
+  const isDays = service.interval_type === 'days';
+  const interval = isDays ? service.recommended_interval_days : service.recommended_interval_km;
+  return interval == null ? 'Not set' : `${interval} ${isDays ? 'days' : 'km'}`;
+}
+
 const Services = () => {
   const currentUser = authUtils.getUser();
   const canManageCatalog = currentUser?.role === 'super_admin';
@@ -308,9 +314,7 @@ const Services = () => {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {service.interval_type === 'days'
-                        ? `${service.recommended_interval_days} days`
-                        : `${service.recommended_interval_km} km`}
+                      {formatRecommendedInterval(service)}
                     </td>
                     {canManageCatalog && (
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">

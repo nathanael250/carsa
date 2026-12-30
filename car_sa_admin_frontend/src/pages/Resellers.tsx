@@ -173,9 +173,9 @@ const Resellers = () => {
       {showCreate && (
         <ResellerFormModal
           onClose={() => setShowCreate(false)}
-          onSaved={(reseller) => {
+          onSaved={(reseller, message) => {
             setShowCreate(false);
-            navigate(`/dashboard/resellers/${reseller.id}`);
+            navigate(`/dashboard/resellers/${reseller.id}`, { state: { message } });
           }}
         />
       )}

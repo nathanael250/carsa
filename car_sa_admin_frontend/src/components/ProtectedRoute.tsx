@@ -14,7 +14,7 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   }
 
   if (!isAdmin) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={authUtils.dashboardPath() || "/login"} replace />;
   }
 
   return <>{children}</>;

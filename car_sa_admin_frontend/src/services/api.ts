@@ -133,6 +133,24 @@ export interface ResellerDetailsData {
   payouts: ResellerPayout[];
 }
 
+export interface ResellerDashboardData {
+  currency: string;
+  min_payout_amount: number;
+  reseller: Pick<Reseller, 'name' | 'referral_code' | 'commission_type' | 'commission_value'>;
+  balance: ResellerBalance;
+  garages: ResellerGarage[];
+  recent_commissions: ResellerCommission[];
+  recent_payouts: ResellerPayout[];
+}
+
+export interface ResellerPayoutRequest {
+  amount: number;
+  method: ResellerPayout['method'];
+  account_name: string;
+  account_number: string;
+  bank_name?: string;
+}
+
 export type MileageBroadcast = { state: 'idle' } | {
   state: 'running' | 'completed' | 'failed';
   in_app: number;
@@ -291,9 +309,10 @@ class ApiService {
   }
 
   // Auth endpoints
-  async login(email: string, password: string) {
+  async login(email: string, password: string, newPassword?: string) {
     return this.requestCommand<{
-      token: string;
+      token?: string;
+      password_change_required?: boolean;
       message: string;
       user?: {
         id: number;
@@ -303,7 +322,7 @@ class ApiService {
         approved?: boolean;
       };
     }>('LOGIN', {
-      body: { email, password },
+      body: { email, password, new_password: newPassword },
     });
   }
 
@@ -881,6 +900,18 @@ class ApiService {
     });
   }
 
+  async getMyResellerDashboard() {
+    return this.requestCommand<ResellerDashboardData>('RESELLER_DASHBOARD');
+  }
+
+  async requestMyResellerPayout(body: ResellerPayoutRequest) {
+    return this.requestCommand<{ payout: ResellerPayout; message: string }>('REQUEST_RESELLER_PAYOUT', { body });
+  }
+
+  async cancelMyResellerPayout(id: number) {
+    return this.requestCommand<{ message: string }>('CANCEL_RESELLER_PAYOUT', { params: { id } });
+  }
+
   async listResellers(search?: string) {
     return this.requestCommand<{
       currency: string;
@@ -897,12 +928,11 @@ class ApiService {
     name: string;
     email: string;
     phone?: string;
-    password: string;
     commission_type: CommissionType;
     commission_value: number;
     notes?: string;
   }) {
-    return this.requestCommand<{ reseller: Reseller; message: string }>('CREATE_RESELLER', { body: payload });
+    return this.requestCommand<{ reseller: Reseller; message: string; welcome_email_sent: boolean }>('CREATE_RESELLER', { body: payload });
   }
 
   async updateReseller(

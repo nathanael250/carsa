@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
+const {isEmailEnabled, sendResellerWelcomeEmail} = require('../utils/emailService');
 const {DataTypes, Op, fn, col, UniqueConstraintError} = require('sequelize');
 const {sequelize} = require('../config/database');
 const User = require('./User');
@@ -384,13 +385,13 @@ Reseller.recordCommissionForService = async (service) => {
 // ---------------------------------------------------------------------------
 
 Reseller.createReseller = async ({body}) => {
-    const {name, email, phone, password, commission_type, commission_value, notes} = body || {};
+    const {name, email, phone, commission_type, commission_value, notes} = body || {};
 
-    if (!name || !email || !password) {
-        throw createHttpError('Name, email, and password are required', 400);
+    if (!String(name || '').trim() || !String(email || '').trim()) {
+        throw createHttpError('Name and email are required', 400);
     }
-    if (String(password).length < 6) {
-        throw createHttpError('Password must be at least 6 characters', 400);
+    if (!isEmailEnabled()) {
+        throw createHttpError('Email delivery must be enabled to invite a reseller.', 503);
     }
     const commission = parseCommissionSettings(commission_type, commission_value);
 
@@ -400,13 +401,16 @@ Reseller.createReseller = async ({body}) => {
         throw createHttpError('Email already in use', 400);
     }
 
+    const temporaryPassword = crypto.randomBytes(18).toString('base64url');
+    const temporaryPasswordExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
     const profile = await sequelize.transaction(async (transaction) => {
         const user = await User.create({
             name: String(name).trim(),
             email: normalizedEmail,
             phone: phone || null,
             role: 'reseller',
-            password_hash: await bcrypt.hash(String(password), 10),
+            password_hash: await bcrypt.hash(temporaryPassword, 10),
+            temporary_password_expires_at: temporaryPasswordExpiresAt,
             email_verified: true,
             approved: true,
         }, {transaction});
@@ -419,11 +423,15 @@ Reseller.createReseller = async ({body}) => {
         }, {transaction});
     });
 
+    const welcomeEmailSent = await sendResellerWelcomeEmail(normalizedEmail, temporaryPassword);
     const created = await findProfileOrFail(profile.user_id);
     return {
         status: 201,
         data: {
-            message: 'Reseller created successfully',
+            message: welcomeEmailSent
+                ? 'Reseller registered and welcome email sent.'
+                : 'Reseller registered, but the welcome email failed. After email delivery is restored, the reseller can use Forgot password.',
+            welcome_email_sent: welcomeEmailSent,
             reseller: serializeReseller(created, emptyBalance(), 0),
         },
     };
@@ -526,6 +534,7 @@ Reseller.updateReseller = async ({params, body}) => {
             throw createHttpError('Password must be at least 6 characters', 400);
         }
         userUpdate.password_hash = await bcrypt.hash(String(password), 10);
+        userUpdate.temporary_password_expires_at = null;
     }
 
     const profileUpdate = {};

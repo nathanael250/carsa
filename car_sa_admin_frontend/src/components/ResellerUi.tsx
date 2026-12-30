@@ -198,7 +198,7 @@ export const ResellerFormModal = ({
 }: {
   reseller?: Reseller | null;
   onClose: () => void;
-  onSaved: (saved: Reseller) => void;
+  onSaved: (saved: Reseller, message: string) => void;
 }) => {
   const isEdit = !!reseller;
   const [values, setValues] = useState<ResellerFormValues>({
@@ -239,7 +239,7 @@ export const ResellerFormModal = ({
       setError('A fixed amount must be a whole number of RWF.');
       return;
     }
-    if ((!isEdit || values.password) && values.password.length < 6) {
+    if (isEdit && values.password && values.password.length < 6) {
       setError('Password must be at least 6 characters.');
       return;
     }
@@ -256,14 +256,14 @@ export const ResellerFormModal = ({
     };
     const response = isEdit
       ? await api.updateReseller(reseller.id, payload)
-      : await api.createReseller({ ...payload, password: values.password });
+      : await api.createReseller(payload);
     setSaving(false);
 
     if (response.error || !response.data) {
       setError(response.error || 'Failed to save reseller');
       return;
     }
-    onSaved(response.data.reseller);
+    onSaved(response.data.reseller, response.data.message);
   };
 
   return (
@@ -298,20 +298,20 @@ export const ResellerFormModal = ({
               <input value={values.phone} onChange={(e) => set('phone', e.target.value)} className={inputClass} />
             </div>
           </div>
-          <div>
+          {isEdit ? (
             <label className="block text-sm font-medium text-gray-700">
-              {isEdit ? 'New password (leave empty to keep the current one)' : 'Password'}
+              New password (leave empty to keep the current one)
+              <input
+                type="password"
+                value={values.password}
+                onChange={(e) => set('password', e.target.value)}
+                className={inputClass}
+                autoComplete="new-password"
+              />
             </label>
-            <input
-              type="text"
-              value={values.password}
-              onChange={(e) => set('password', e.target.value)}
-              className={inputClass}
-              required={!isEdit}
-              autoComplete="new-password"
-            />
-            {!isEdit && <p className="text-xs text-gray-400 mt-1">Share it with the reseller so they can log in to the app.</p>}
-          </div>
+          ) : (
+            <p className="text-sm text-gray-600">CarSa emails a temporary password to the reseller. They choose their own password at first sign-in.</p>
+          )}
 
           <div className="border-t border-gray-100 pt-4">
             <p className="text-sm font-semibold text-gray-900">Commission</p>

@@ -99,7 +99,7 @@ async function resetPassword(User, body) {
     }
 
     const password_hash = await bcrypt.hash(password, 10);
-    const [updated] = await User.update({password_hash}, {
+    const [updated] = await User.update({password_hash, temporary_password_expires_at: null}, {
         where: {id: user.id, email: user.email, password_hash: user.password_hash, active: true},
     });
     if (!updated) throw invalidCode();

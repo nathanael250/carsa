@@ -93,6 +93,12 @@ export const authUtils = {
     return !!this.getToken();
   },
 
+  dashboardPath(): string | null {
+    if (!this.isAuthenticated()) return null;
+    if (this.isAdmin()) return '/dashboard';
+    return this.getUser()?.role === 'reseller' ? '/reseller' : null;
+  },
+
   isAdmin(): boolean {
     const user = this.getUser();
     const role = this.normalizeRole(user?.role);

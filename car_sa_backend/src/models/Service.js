@@ -29,6 +29,7 @@ const Service = sequelize.define('Service', {
     mileage_at_service: {type: DataTypes.INTEGER, allowNull: true}, // Vehicle mileage when service was performed
     next_service_mileage: {type: DataTypes.INTEGER, allowNull: true}, // Worker-entered mileage for the next service reminder
     oil_product_id: {type: DataTypes.INTEGER, allowNull: true},
+    oil_filter_changed: {type: DataTypes.BOOLEAN, allowNull: true},
     payment_collection_id: {type: DataTypes.STRING(100), allowNull: true},
     payment_status: {type: DataTypes.ENUM('QUEUED', 'PROCESSING', 'SUCCESS', 'FAILED'), allowNull: true},
     payment_phone: {type: DataTypes.STRING(30), allowNull: true},
@@ -145,12 +146,15 @@ async function assertCanManageServicePayment(service, user) {
 }
 
 function resolveServiceKind(serviceCatalog) {
+    const serviceName = String(serviceCatalog?.name || '').trim().toLowerCase();
+    // The legacy Engine oil entry can be tagged as a gearbox oil change.
+    if (serviceName === 'engine oil') return 'engine_oil_change';
+
     const explicitKind = serviceCatalog?.service_kind;
     if (explicitKind) {
         return explicitKind;
     }
 
-    const serviceName = String(serviceCatalog?.name || '').toLowerCase();
     if (!serviceName.includes('oil')) {
         return null;
     }
@@ -161,6 +165,23 @@ function resolveServiceKind(serviceCatalog) {
         return 'transmission_oil_change';
     }
     return 'engine_oil_change';
+}
+
+const oilCategoryByServiceKind = new Map([
+    ['engine_oil_change', 'engine_oil'],
+    ['gearbox_oil_change', 'gearbox_oil'],
+    ['transmission_oil_change', 'transmission_oil'],
+]);
+
+function validateOilProduct(category, product) {
+    if (category && !product) {
+        throw createHttpError('oil_product_id is required for oil change services', 400);
+    }
+    if (category && product.category !== category) {
+        throw createHttpError('Select an oil product that matches the selected service type.', 400, {
+            expected_oil_category: category,
+        });
+    }
 }
 
 const serviceInclude = [
@@ -181,6 +202,7 @@ Service.createService = async ({body, user}) => {
         mileage_at_service,
         next_service_mileage,
         oil_product_id,
+        oil_filter_changed,
     } = body || {};
 
     if (!vehicle_id || !service_catalog_id) {
@@ -200,8 +222,11 @@ Service.createService = async ({body, user}) => {
     }
 
     const serviceKind = resolveServiceKind(serviceCatalog);
-    const requiresOilProduct = serviceKind &&
-        ['engine_oil_change', 'gearbox_oil_change', 'transmission_oil_change'].includes(serviceKind);
+    if (oil_filter_changed != null && typeof oil_filter_changed !== 'boolean') {
+        throw createHttpError('oil_filter_changed must be a boolean', 400);
+    }
+
+    const oilCategory = oilCategoryByServiceKind.get(serviceKind);
 
     let oilProduct = null;
     if (oil_product_id) {
@@ -211,9 +236,7 @@ Service.createService = async ({body, user}) => {
         }
     }
 
-    if (requiresOilProduct && !oilProduct) {
-        throw createHttpError('oil_product_id is required for oil change services', 400);
-    }
+    validateOilProduct(oilCategory, oilProduct);
 
     let resolvedGarageId = body.garage_id;
     if ((user?.role === 'garage_admin' || user?.role === 'service_technician') && !resolvedGarageId) {
@@ -254,6 +277,7 @@ Service.createService = async ({body, user}) => {
         mileage_at_service,
         next_service_mileage,
         oil_product_id: oilProduct?.id || null,
+        oil_filter_changed: oil_filter_changed ?? null,
     });
 
     try {
@@ -606,25 +630,6 @@ Service.updateService = async ({params, body, user}) => {
         throw createHttpError('Service not found', 404);
     }
 
-    if (oil_product_id !== undefined) {
-        if (oil_product_id === null || oil_product_id === '') {
-            service.oil_product_id = null;
-        } else {
-            const oilProduct = await OilProduct.findByPk(oil_product_id);
-            if (!oilProduct) {
-                throw createHttpError('Oil product not found', 404);
-            }
-            service.oil_product_id = oilProduct.id;
-        }
-    }
-
-    const serviceKind = resolveServiceKind(service.service_catalog);
-    const requiresOilProduct = serviceKind &&
-        ['engine_oil_change', 'gearbox_oil_change', 'transmission_oil_change'].includes(serviceKind);
-    if (requiresOilProduct && !service.oil_product_id) {
-        throw createHttpError('oil_product_id is required for oil change services', 400);
-    }
-
     if (requestingUserRole === 'car_owner') {
         throw createHttpError('Car owners cannot update services. Please contact the garage.', 403);
     } else if (requestingUserRole === 'garage_admin' || requestingUserRole === 'service_technician') {
@@ -632,6 +637,19 @@ Service.updateService = async ({params, body, user}) => {
         if (!accessibleGarageIds.includes(Number(service.garage_id))) {
             throw createHttpError('You can only update services for your garage', 403);
         }
+    }
+
+    const oilCategory = oilCategoryByServiceKind.get(resolveServiceKind(service.service_catalog));
+    if (oil_product_id !== undefined) {
+        const productId = oil_product_id === '' ? null : oil_product_id;
+        const oilProduct = productId === null ? null : await OilProduct.findByPk(productId);
+        if (productId !== null && !oilProduct) {
+            throw createHttpError('Oil product not found', 404);
+        }
+        validateOilProduct(oilCategory, oilProduct);
+        service.oil_product_id = oilProduct?.id ?? null;
+    } else if (oilCategory && !service.oil_product_id) {
+        throw createHttpError('oil_product_id is required for oil change services', 400);
     }
 
     if (status !== undefined) {

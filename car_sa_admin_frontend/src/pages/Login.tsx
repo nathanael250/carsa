@@ -84,6 +84,9 @@ export default function LoginPage() {
   const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [requiresNewPassword, setRequiresNewPassword] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   const [remember, setRemember] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -119,16 +122,26 @@ export default function LoginPage() {
       return;
     }
 
+    if (requiresNewPassword && newPassword !== confirmation) {
+      setError("The new passwords do not match.");
+      return;
+    }
+
     setLoading(true);
 
     try {
       // Start from a clean state to avoid stale tokens interfering with route guards.
       authUtils.removeToken();
 
-      const response = await api.login(trimmedEmail, trimmedPassword);
+      const response = await api.login(trimmedEmail, trimmedPassword, requiresNewPassword ? newPassword : undefined);
 
       if (response.error) {
         setError(response.error);
+        return;
+      }
+
+      if (response.data?.password_change_required) {
+        setRequiresNewPassword(true);
         return;
       }
 
@@ -141,9 +154,9 @@ export default function LoginPage() {
         return;
       }
 
-      if (role !== "super_admin" && role !== "garage_admin") {
+      if (role !== "super_admin" && role !== "garage_admin" && role !== "reseller") {
         authUtils.removeToken();
-        setError("This login page is only available for garage admins and super admins.");
+        setError("This sign-in page is for resellers, garage admins, and super admins.");
         return;
       }
 
@@ -154,7 +167,7 @@ export default function LoginPage() {
         email: user.email || trimmedEmail,
       });
       persistRememberedEmail(trimmedEmail);
-      navigate("/dashboard", { replace: true });
+      navigate(authUtils.dashboardPath() || "/", { replace: true });
     } catch (err) {
       console.error("Login error:", err);
       setError("Login failed. Please try again.");
@@ -231,7 +244,7 @@ export default function LoginPage() {
               marginBottom: "1.25rem",
             }}
           >
-            ● Garage Admin Access
+            CarSa Account Access
           </div>
           <h2
             style={{
@@ -306,7 +319,7 @@ export default function LoginPage() {
               WELCOME <span style={{ color: BRAND }}>BACK</span>
             </h1>
             <p style={{ fontFamily: 'var(--font-sans)', fontSize: "0.92rem", color: "#2F4858", letterSpacing: "0.02em", lineHeight: 1.8 }}>
-              Sign in to manage your garage records and service follow-up.
+              Sign in with your CarSa account.
             </p>
           </div>
 
@@ -426,6 +439,31 @@ export default function LoginPage() {
               </Link>
             </div>
 
+            {requiresNewPassword && (
+              <fieldset className="space-y-3 rounded-lg border border-slate-300 p-4" disabled={loading}>
+                <legend className="px-1 font-semibold text-[#2F4858]">Choose your own password</legend>
+                <label className="block text-sm font-medium">
+                  New password
+                  <input type="password" autoComplete="new-password" autoFocus required minLength={8}
+                    value={newPassword} onChange={(event) => setNewPassword(event.target.value)}
+                    className="mt-1 block w-full rounded border border-slate-300 px-3 py-2" />
+                </label>
+                <label className="block text-sm font-medium">
+                  Confirm new password
+                  <input type="password" autoComplete="new-password" required
+                    value={confirmation} onChange={(event) => setConfirmation(event.target.value)}
+                    className="mt-1 block w-full rounded border border-slate-300 px-3 py-2" />
+                </label>
+                <button type="button" className="text-sm underline" onClick={() => {
+                  setRequiresNewPassword(false);
+                  setNewPassword("");
+                  setConfirmation("");
+                  setPassword("");
+                  setError(null);
+                }}>Back to sign in</button>
+              </fieldset>
+            )}
+
             <button
               type="submit"
               disabled={loading}
@@ -460,7 +498,7 @@ export default function LoginPage() {
                 e.currentTarget.style.transform = "translateY(0)";
               }}
             >
-              {loading ? "Signing In..." : "Sign In"}
+              {loading ? "Signing In..." : requiresNewPassword ? "Set password and sign in" : "Sign In"}
             </button>
 
             <p style={{ textAlign: "center", fontFamily: 'var(--font-sans)', fontSize: "0.875rem", color: "#2F4858", letterSpacing: "0.03em", marginTop: "0.5rem" }}>

@@ -24,6 +24,7 @@ const User = sequelize.define('User', {
     mileage_reminder_days: {type: DataTypes.INTEGER, allowNull: false, defaultValue: 7},
     car_owner_access: {type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false},
     password_hash: {type: DataTypes.TEXT, allowNull: false},
+    temporary_password_expires_at: {type: DataTypes.DATE, allowNull: true},
     garage_id: {type: DataTypes.INTEGER, allowNull: true},
     active: {type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true},
     approved: {type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true},
@@ -329,7 +330,7 @@ User.verifyPasswordResetCode = async ({body}) => passwordRecovery.verifyPassword
 User.resetPasswordWithCode = async ({body}) => passwordRecovery.resetPassword(User, body);
 
 User.login = async ({body}) => {
-    const {email, password} = body || {};
+    const {email, password, new_password} = body || {};
     const user = await User.findOne({where: {email}});
     if (!user) {
         throw createHttpError('User not found', 404);
@@ -350,6 +351,37 @@ User.login = async ({body}) => {
     const match = await bcrypt.compare(password, user.password_hash);
     if (!match) {
         throw createHttpError('Invalid credentials', 401);
+    }
+
+    if (user.role === 'reseller' && user.temporary_password_expires_at) {
+        if (new Date(user.temporary_password_expires_at).getTime() <= Date.now()) {
+            throw createHttpError('Your temporary password expired. Use Forgot password to choose a new one.', 403);
+        }
+        if (new_password === undefined) {
+            return {
+                status: 200,
+                data: {
+                    password_change_required: true,
+                    message: 'Sign in on the CarSa website to replace your temporary password.',
+                },
+            };
+        }
+        if (typeof new_password !== 'string' || new_password.trim().length < 8 ||
+            Buffer.byteLength(new_password, 'utf8') > 72 || new_password !== new_password.trim()) {
+            throw createHttpError('Choose a new password of at least 8 characters and at most 72 bytes, without leading or trailing spaces.', 400);
+        }
+        if (new_password === password) {
+            throw createHttpError('Choose a password different from your temporary password.', 400);
+        }
+        const [updated] = await User.update({
+            password_hash: await bcrypt.hash(new_password, 10),
+            temporary_password_expires_at: null,
+        }, {
+            where: {id: user.id, password_hash: user.password_hash, role: 'reseller', active: true},
+        });
+        if (!updated) throw createHttpError('Your credentials changed. Sign in again.', 409);
+    } else if (new_password !== undefined) {
+        throw createHttpError('This account no longer needs a temporary password change. Sign in again.', 409);
     }
 
     const token = jwt.sign(
@@ -1089,7 +1121,7 @@ User.resetUserPassword = async ({params, body, user}) => {
     }
 
     const password_hash = await bcrypt.hash(new_password, 10);
-    const [updated] = await User.update({password_hash}, {where: {id}});
+    const [updated] = await User.update({password_hash, temporary_password_expires_at: null}, {where: {id}});
     if (!updated) {
         throw createHttpError('User not found', 404);
     }

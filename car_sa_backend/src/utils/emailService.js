@@ -168,8 +168,31 @@ const sendPasswordResetEmail = async (email, code) => {
     }
 };
 
+const sendResellerWelcomeEmail = async (email, temporaryPassword) => {
+    if (!transporter) return false;
+    try {
+        const webUrl = (process.env.CARSA_WEB_URL || 'https://carsa.transpip.com').replace(/\/+$/, '');
+        await transporter.sendMail({
+            from: process.env.EMAIL_FROM || `"CarSa" <${process.env.EMAIL_USER}>`,
+            to: email,
+            subject: 'Your CarSa reseller account',
+            text: [
+                `Sign in to CarSa at ${webUrl}/login using this email address.`,
+                `Temporary password: ${temporaryPassword}`,
+                'Choose your own password when prompted. This temporary password expires after 24 hours.',
+                'If it expires, use Forgot password on the sign-in page.',
+            ].join('\n\n'),
+        });
+        return true;
+    } catch (_) {
+        console.error('Reseller welcome email delivery failed.');
+        return false;
+    }
+};
+
 module.exports = {
     sendPasswordResetEmail,
+    sendResellerWelcomeEmail,
     isEmailEnabled: () => EMAIL_ENABLED,
     sendVerificationEmail,
     sendCarRegisterRequestEmail,

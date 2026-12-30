@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import api, { type ResellerDetailsData } from '../services/api';
 import { PayoutActions, PayoutStatusBadge, ResellerFormModal } from '../components/ResellerUi';
 import { formatCommission, formatDateTime, formatMoney, formatPayoutMethod } from '../utils/resellerFormat';
@@ -10,6 +10,7 @@ type GarageOption = { id: number; name: string; city?: string | null; owner?: { 
 const ResellerDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const resellerId = Number(id);
   const [details, setDetails] = useState<ResellerDetailsData | null>(null);
   const [garages, setGarages] = useState<GarageOption[]>([]);
@@ -17,7 +18,7 @@ const ResellerDetails = () => {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(() => location.state?.message ?? null);
   const [showEdit, setShowEdit] = useState(false);
   const [copied, setCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);

@@ -110,7 +110,7 @@ const getUserInitials = (value?: string) => {
 };
 
 const matchesPath = (pathname: string, itemPath: string) => {
-  if (itemPath === '/dashboard') {
+  if (itemPath === '/dashboard' || itemPath === '/reseller') {
     return pathname === itemPath;
   }
   return pathname === itemPath || pathname.startsWith(`${itemPath}/`);
@@ -131,8 +131,9 @@ const DashboardLayout = () => {
   const location = useLocation();
   const user = authUtils.getUser();
   const isGarageAdmin = user?.role === 'garage_admin';
-  const displayName = user?.email || (isGarageAdmin ? 'Garage Admin' : 'Super Admin');
+  const isReseller = user?.role === 'reseller';
   const roleLabel = formatRoleLabel(user?.role);
+  const displayName = user?.email || roleLabel;
 
   const superAdminNav: NavItem[] = [
     { name: 'Overview', path: '/dashboard', icon: 'dashboard' },
@@ -157,7 +158,13 @@ const DashboardLayout = () => {
     { name: 'Settings', path: '/dashboard/settings', icon: 'settings' },
   ];
 
-  const navItems = isGarageAdmin ? garageAdminNav : superAdminNav;
+  const resellerNav: NavItem[] = [
+    { name: 'Overview', path: '/reseller', icon: 'dashboard' },
+    { name: 'Payouts', path: '/reseller/payouts', icon: 'payouts' },
+    { name: 'Settings', path: '/reseller/settings', icon: 'settings' },
+  ];
+
+  const navItems = isReseller ? resellerNav : isGarageAdmin ? garageAdminNav : superAdminNav;
 
   const activeItem = useMemo(
     () => navItems.find((item) => matchesPath(location.pathname, item.path)) || navItems[0],
@@ -297,7 +304,7 @@ const DashboardLayout = () => {
                   whiteSpace: 'nowrap',
                 }}
               >
-                Admin Panel
+                {isReseller ? 'Reseller Panel' : 'Admin Panel'}
               </p>
             </div>
           ) : null}

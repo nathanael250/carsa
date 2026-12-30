@@ -46,3 +46,42 @@ test('reseller and car owner sessions keep separate permissions and owner access
     assert.equal(await authenticate(data.car_owner_token), null);
     assert.equal((await authenticate(data.token)).role, 'reseller');
 });
+
+test('a reseller must replace the temporary password before receiving a session', async (context) => {
+    const temporaryPassword = 'temporary-test-password';
+    const newPassword = 'a-different-test-password';
+    const account = {
+        id: 2,
+        email: 'new-reseller@example.test',
+        role: 'reseller',
+        active: true,
+        car_owner_access: true,
+        password_hash: await bcrypt.hash(temporaryPassword, 4),
+        temporary_password_expires_at: new Date(Date.now() + 60000),
+    };
+    context.mock.method(User, 'findOne', async () => account);
+    context.mock.method(User, 'update', async (changes, {where}) => {
+        assert.equal(where.password_hash, account.password_hash);
+        assert.equal(where.active, true);
+        Object.assign(account, changes);
+        return [1];
+    });
+
+    const login = (password, new_password) => User.login({body: {email: account.email, password, new_password}});
+    const first = await login(temporaryPassword);
+    assert.equal(first.data.password_change_required, true);
+    assert.equal(first.data.token, undefined);
+    assert.equal(first.data.car_owner_token, undefined);
+
+    await assert.rejects(login(temporaryPassword, temporaryPassword), {statusCode: 400});
+    const expiresAt = account.temporary_password_expires_at;
+    account.temporary_password_expires_at = new Date(0);
+    await assert.rejects(login(temporaryPassword, newPassword), {statusCode: 403});
+    account.temporary_password_expires_at = expiresAt;
+
+    const completed = await login(temporaryPassword, newPassword);
+    assert.equal(jwt.verify(completed.data.token, process.env.JWT_SECRET).role, 'reseller');
+    assert.equal(account.temporary_password_expires_at, null);
+    await assert.rejects(login(temporaryPassword), {statusCode: 401});
+    assert.ok((await login(newPassword)).data.token);
+});
