@@ -43,11 +43,14 @@ const MileageReminder = require('./utils/mileageReminder');
 
 const masterRoutes = require('./routes/master.routes');
 const paymentWebhookRoutes = require('./routes/paymentWebhook.routes');
+const appUpdateRoutes = require('./routes/appUpdate.routes');
 const path = require('path');
 
 app.get('/health', (req, res) => {
     res.status(200).json({status: 'ok', environment});
 });
+
+app.use('/app-update', appUpdateRoutes);
 
 // Serve uploaded files statically
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
